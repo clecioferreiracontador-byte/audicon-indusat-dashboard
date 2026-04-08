@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Indusat · DRE Gerencial 2026 · Audicon Contadores</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#0d1b2a;--bg2:#112236;--bg3:#16263d;--bg4:#1a3050;--gold:#ffd700;--gold2:#ffc107;--cyan:#56b4e9;--lime:#69f0ae;--red:#f44336;--wh:#fff;--gr:#a8bacc;--gr2:#607890;--bdr:#1e3a5f;--ll:#7a5500;--eb:#1a4d2e;--fn:'Segoe UI',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--wh);font-family:var(--fn);font-size:13px}
+/* HEADER */
+header{background:linear-gradient(135deg,#0a1520,#0d1b2a,#112236);border-bottom:2px solid var(--bdr);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hl h1{font-size:15px;font-weight:700;color:var(--gold);letter-spacing:.4px}
+.hl p{font-size:11px;color:var(--gr);margin-top:2px}
+.hr{font-size:13px;font-weight:600;color:var(--cyan)}
+/* PERIOD BAR */
+.pbar{background:var(--bg2);border-bottom:1px solid var(--bdr);padding:8px 28px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pbar-lbl{font-size:11px;color:var(--gold2);font-weight:700;letter-spacing:.4px}
+.pbtn{background:var(--bg3);border:1px solid var(--bdr);color:var(--gr);border-radius:20px;padding:5px 16px;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;font-family:var(--fn)}
+.pbtn:hover{background:var(--bg4);color:var(--wh)}
+.pbtn.on{background:var(--gold2);color:#000;border-color:var(--gold);font-weight:700}
+.pstat{margin-left:auto;font-size:11px;color:var(--gr2);font-style:italic}
+/* NAV */
+nav{background:var(--bg2);border-bottom:1px solid var(--bdr);display:flex;overflow-x:auto;padding:0 20px}
+nav button{background:none;border:none;color:var(--gr);cursor:pointer;padding:12px 20px;font-size:13px;font-weight:500;white-space:nowrap;border-bottom:3px solid transparent;transition:all .2s;font-family:var(--fn)}
+nav button:hover{color:var(--wh);background:rgba(255,255,255,.05)}
+nav button.on{color:var(--gold);border-bottom-color:var(--gold);background:rgba(255,215,0,.06)}
+/* SECTIONS */
+section{display:none;padding:22px 26px}
+section.on{display:block}
+/* FILTER ROW */
+.fr{background:var(--bg2);border:1px solid var(--bdr);border-radius:10px;padding:11px 16px;margin-bottom:18px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.fr-lbl{font-size:11px;color:var(--gr);font-weight:600}
+.rg{display:flex;gap:6px;flex-wrap:wrap}
+.rg input[type=radio]{display:none}
+.rg label{background:var(--bg3);border:1px solid var(--bdr);border-radius:6px;padding:4px 11px;font-size:11px;color:var(--gr);cursor:pointer;transition:all .15s;font-weight:500}
+.rg input[type=radio]:checked+label{background:var(--gold2);color:#000;border-color:var(--gold);font-weight:700}
+/* KPI */
+.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px;margin-bottom:22px}
+.kc{background:linear-gradient(135deg,var(--bg3),var(--bg4));border:1px solid var(--bdr);border-radius:12px;padding:15px 17px;position:relative;overflow:hidden;transition:transform .2s}
+.kc:hover{transform:translateY(-2px)}
+.kc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--ka,var(--gold))}
+.kl{font-size:10px;color:var(--gr);font-weight:600;text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px}
+.kv{font-size:20px;font-weight:700}
+.ks{font-size:10px;color:var(--gr);margin-top:3px}
+.kb{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;margin-top:4px}
+.bp{background:rgba(76,175,80,.2);color:var(--lime);border:1px solid rgba(76,175,80,.4)}
+.bn{background:rgba(244,67,54,.2);color:#ff7070;border:1px solid rgba(244,67,54,.4)}
+.bm{background:rgba(86,180,233,.2);color:var(--cyan);border:1px solid rgba(86,180,233,.4)}
+/* CHARTS */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(390px,1fr));gap:16px;margin-bottom:22px}
+.cb{background:var(--bg2);border:1px solid var(--bdr);border-radius:12px;padding:16px}
+.cb h3{font-size:11px;color:var(--gr);font-weight:600;text-transform:uppercase;letter-spacing:.6px;margin-bottom:13px}
+.cb h3 span{color:var(--gold2)}
+canvas{max-height:240px}
+/* TABLE */
+.tw{overflow-x:auto;border-radius:10px;border:1px solid var(--bdr)}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:560px}
+thead th{background:var(--bg3);color:var(--gold);font-weight:700;padding:8px 9px;text-align:center;border-bottom:2px solid var(--bdr);white-space:nowrap;position:sticky;top:0;z-index:2}
+thead th:first-child{text-align:left;min-width:260px;position:sticky;left:0;z-index:3}
+tbody td{padding:5px 8px;border-bottom:1px solid rgba(30,58,95,.4);white-space:nowrap;text-align:right}
+tbody td:first-child{text-align:left;position:sticky;left:0;z-index:1;font-size:11.5px}
+tbody tr:hover{filter:brightness(1.12)}
+/* Row types */
+.rh td{background:var(--bg4)!important;color:var(--gold)!important;font-weight:700!important}
+.rs td{background:var(--bg3)!important;color:var(--wh)!important;font-weight:700!important}
+.rm td{background:var(--bg4)!important;color:var(--wh)!important;font-weight:700!important}
+.rd td{background:var(--bg3)!important;color:var(--gr)!important;font-weight:700!important}
+.ro td{background:var(--bg4)!important;color:var(--gold)!important;font-weight:700!important}
+.rf td{background:var(--bg3)!important;color:var(--gr)!important;font-weight:700!important}
+.ra td{background:var(--bg4)!important;color:var(--wh)!important;font-weight:700!important}
+.rl td{background:var(--ll)!important;color:var(--gold)!important;font-weight:700!important}
+.re td{background:var(--eb)!important;color:var(--lime)!important;font-weight:700!important}
+.rx td{background:rgba(22,38,61,.6)!important;color:var(--gr)!important;font-weight:700!important;font-style:italic}
+.rib td{background:var(--bg)!important;color:var(--cyan)!important}
+.ria td{background:#0a1825!important;color:#7ec8e3!important}
+.ann{color:var(--gold2)!important;font-weight:700!important}
+.pct{color:var(--gr2)!important;font-size:11px!important}
+.up{color:var(--lime);font-weight:700}
+.dn{color:var(--red);font-weight:700}
+.ne{color:var(--gr2)}
+/* INDICADORES */
+.igrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:13px;margin-bottom:20px}
+.ic{background:var(--bg2);border:1px solid var(--bdr);border-radius:12px;padding:15px 17px;border-left:4px solid var(--ia,var(--gold))}
+.ic h4{font-size:10px;color:var(--gr);text-transform:uppercase;letter-spacing:.6px;margin-bottom:9px;font-weight:700}
+.ir{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid rgba(30,58,95,.3)}
+.ir:last-child{border-bottom:none}
+.irlbl{color:var(--gr);font-size:12px}
+.irval{font-weight:700;font-size:12px}
+.vp{color:var(--lime)}.vn{color:#ff7070}.vc{color:var(--cyan)}
+/* BALANÇO */
+.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.bsec{background:var(--bg2);border:1px solid var(--bdr);border-radius:12px;overflow:hidden}
+.bsec h3{background:var(--bg4);color:var(--gold);font-size:11px;font-weight:700;padding:9px 14px;text-transform:uppercase;letter-spacing:1px}
+.brow{display:flex;justify-content:space-between;padding:6px 14px;border-bottom:1px solid rgba(30,58,95,.3);font-size:12px}
+.brow:last-child{border-bottom:none}
+.bl{color:var(--gr)}.bv{font-weight:600}
+.btot{background:rgba(26,48,80,.6);font-weight:700}
+.btot .bl,.btot .bv{color:var(--gold)}
+.bsub{background:rgba(22,38,61,.4);font-weight:600}
+.bsub .bl,.bsub .bv{color:var(--wh)}
+/* LIQUIDEZ */
+.lgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:13px;margin-bottom:20px}
+.lc{background:var(--bg2);border:1px solid var(--bdr);border-radius:12px;padding:15px;text-align:center}
+.lc h4{font-size:10px;color:var(--gr);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;font-weight:700}
+.lv{font-size:28px;font-weight:900;margin-bottom:3px}
+.lf{font-size:10px;color:var(--gr2);margin-bottom:4px}
+.ld{font-size:11px;color:var(--gr)}
+.lbar{height:5px;background:var(--bg3);border-radius:3px;margin-top:8px;overflow:hidden}
+.lbf{height:100%;border-radius:3px}
+/* ENDIVIDAMENTO */
+.egrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:11px;margin-bottom:20px}
+.ec{background:var(--bg2);border:1px solid var(--bdr);border-radius:10px;padding:13px;border-top:3px solid var(--ea,var(--cyan))}
+.ec h4{font-size:10px;color:var(--gr);text-transform:uppercase;margin-bottom:4px;font-weight:700}
+.ev{font-size:18px;font-weight:700}
+.es{font-size:10px;color:var(--gr2);margin-top:2px}
+.ei{font-size:10px;color:var(--gr);margin-top:3px;font-style:italic}
+/* INTERP */
+.interp{background:var(--bg2);border:1px solid var(--bdr);border-radius:12px;padding:17px 21px;margin-top:16px}
+.interp h3{font-size:13px;color:var(--gold);font-weight:700;margin-bottom:9px}
+.interp p{font-size:12px;color:var(--gr);line-height:1.7;margin-bottom:6px}
+.interp strong{color:var(--wh)}
+/* FOOTER */
+footer{background:var(--bg2);border-top:1px solid var(--bdr);text-align:center;padding:12px;font-size:10px;color:var(--gr2)}
+.sh2{color:var(--gold);font-size:13px;font-weight:700;margin-bottom:13px}
+@media(max-width:768px){.cgrid,.bgrid{grid-template-columns:1fr}header,section{padding:12px 14px}.pbar{padding:8px 14px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hl">
+    <h1>INDUSAT INDÚSTRIA E COMÉRCIO LTDA</h1>
+    <p>CNPJ: 65.339.590/0001-27 &nbsp;·&nbsp; Uberlândia MG &nbsp;·&nbsp; 2026 · Jan–Fev</p>
+  </div>
+  <div class="hr">Audicon Contadores</div>
+</header>
+
+<div class="pbar">
+  <span class="pbar-lbl">📅 PERÍODO:</span>
+  <button class="pbtn on" onclick="setPeriod(-1,this)">Jan + Fev (Acumulado)</button>
+  <button class="pbtn"    onclick="setPeriod(0,this)">Janeiro 2026</button>
+  <button class="pbtn"    onclick="setPeriod(1,this)">Fevereiro 2026</button>
+  <span class="pstat" id="pstat">Exibindo: Jan + Fev acumulado</span>
+</div>
+
+<nav>
+  <button class="on" onclick="showTab('sv',this)">Visão Geral</button>
+  <button onclick="showTab('sd',this)">DRE Mensal</button>
+  <button onclick="showTab('sa',this)">Análise Vertical</button>
+  <button onclick="showTab('si',this)">Indicadores</button>
+  <button onclick="showTab('sb',this)">Balanço &amp; Índices</button>
+</nav>
+
+<!-- VISÃO GERAL -->
+<section id="sv" class="on">
+  <div class="kgrid" id="kGrid"></div>
+  <div class="cgrid">
+    <div class="cb"><h3>Rec. Líquida vs <span>Lucro Líquido</span></h3><canvas id="cRL"></canvas></div>
+    <div class="cb"><h3>Margens % <span>s/ Receita Bruta</span></h3><canvas id="cMg"></canvas></div>
+    <div class="cb"><h3>Res. Operacional vs <span>EBITDA</span></h3><canvas id="cOp"></canvas></div>
+    <div class="cb"><h3>Composição <span>Despesas</span> · Acumulado</h3><canvas id="cDp"></canvas></div>
+  </div>
+  <div class="cb"><h3>Waterfall — <span>Formação do Resultado</span> · Acumulado</h3><canvas id="cWf" style="max-height:190px"></canvas></div>
+</section>
+
+<!-- DRE MENSAL -->
+<section id="sd">
+  <div class="fr">
+    <span class="fr-lbl">EXIBIR:</span>
+    <div class="rg">
+      <input type="radio" name="ex" id="ex1" value="ambos" checked><label for="ex1">Valor + %</label>
+      <input type="radio" name="ex" id="ex2" value="valor"><label for="ex2">Apenas R$</label>
+      <input type="radio" name="ex" id="ex3" value="pct"><label for="ex3">Apenas %</label>
+    </div>
+    <span class="fr-lbl">BASE %:</span>
+    <div class="rg">
+      <input type="radio" name="db" id="db1" value="rb" checked><label for="db1">s/ Rec. Bruta</label>
+      <input type="radio" name="db" id="db2" value="rl"><label for="db2">s/ Rec. Líquida</label>
+    </div>
+  </div>
+  <div class="tw"><table><thead id="dH"></thead><tbody id="dB"></tbody></table></div>
+</section>
+
+<!-- ANÁLISE VERTICAL -->
+<section id="sa">
+  <div class="fr">
+    <span class="fr-lbl">BASE %:</span>
+    <div class="rg">
+      <input type="radio" name="ab" id="ab1" value="rb" checked><label for="ab1">s/ Rec. Bruta</label>
+      <input type="radio" name="ab" id="ab2" value="rl"><label for="ab2">s/ Rec. Líquida</label>
+    </div>
+  </div>
+  <div class="cb" style="margin-bottom:16px"><h3>Tendência <span>% s/ RB</span> · Principais Indicadores</h3><canvas id="cAv" style="max-height:250px"></canvas></div>
+  <div class="tw"><table><thead id="aH"></thead><tbody id="aB"></tbody></table></div>
+</section>
+
+<!-- INDICADORES -->
+<section id="si">
+  <div id="iCards"></div>
+  <div class="cgrid">
+    <div class="cb"><h3>Lucro Líquido <span>Mensal</span></h3><canvas id="cLL"></canvas></div>
+    <div class="cb"><h3>Composição <span>Despesas com Pessoal</span></h3><canvas id="cPe"></canvas></div>
+  </div>
+</section>
+
+<!-- BALANÇO & ÍNDICES -->
+<section id="sb">
+  <div class="sh2">ÍNDICES DE LIQUIDEZ · Fev/2026</div>
+  <div class="lgrid">
+    <div class="lc">
+      <h4>Liquidez Imediata</h4>
+      <div class="lv" style="color:#ff9800">0,52</div>
+      <div class="lf">Caixa / Passivo Circulante</div>
+      <div class="ld">R$ 1,03M / R$ 1,97M</div>
+      <div class="lbar"><div class="lbf" style="width:52%;background:#ff9800"></div></div>
+    </div>
+    <div class="lc">
+      <h4>Liquidez Seca</h4>
+      <div class="lv" style="color:var(--lime)">2,85</div>
+      <div class="lf">(AC − Estoques) / PC</div>
+      <div class="ld">R$ 5,62M / R$ 1,97M</div>
+      <div class="lbar"><div class="lbf" style="width:100%;background:var(--lime)"></div></div>
+    </div>
+    <div class="lc">
+      <h4>Liquidez Corrente</h4>
+      <div class="lv" style="color:var(--lime)">6,41</div>
+      <div class="lf">Ativo Circulante / PC</div>
+      <div class="ld">R$ 12,63M / R$ 1,97M</div>
+      <div class="lbar"><div class="lbf" style="width:100%;background:var(--lime)"></div></div>
+    </div>
+    <div class="lc">
+      <h4>Liquidez Geral</h4>
+      <div class="lv" style="color:var(--lime)">2,52</div>
+      <div class="lf">(AC + ANC) / (PC + PNC)</div>
+      <div class="ld">R$ 9,78M / R$ 3,92M</div>
+      <div class="lbar"><div class="lbf" style="width:100%;background:var(--lime)"></div></div>
+    </div>
+  </div>
+
+  <div class="sh2">ENDIVIDAMENTO E ESTRUTURA</div>
+  <div class="egrid">
+    <div class="ec" style="--ea:#ff9800"><h4>Endividamento Geral</h4><div class="ev" style="color:#ff9800">40,0%</div><div class="es">(PC+PNC)/Ativo Total</div><div class="ei">R$3,92M / R$9,78M</div></div>
+    <div class="ec" style="--ea:var(--lime)"><h4>PC / Patrimônio Líquido</h4><div class="ev" style="color:var(--lime)">0,34×</div><div class="es">Passivo Circ. / PL</div><div class="ei">PC R$1,97M vs PL R$5,86M</div></div>
+    <div class="ec" style="--ea:var(--cyan)"><h4>Alavancagem (Dív/PL)</h4><div class="ev" style="color:var(--cyan)">0,67×</div><div class="es">Dívida Total / PL</div><div class="ei">R$3,92M / R$5,86M</div></div>
+    <div class="ec" style="--ea:var(--lime)"><h4>Capital de Giro Líquido</h4><div class="ev" style="color:var(--lime)">R$10,66M</div><div class="es">Ativo Circ. − PC</div><div class="ei">R$12,63M − R$1,97M</div></div>
+  </div>
+
+  <div class="sh2">BALANÇO PATRIMONIAL · Fev/2026</div>
+  <div class="bgrid">
+    <div class="bsec">
+      <h3>ATIVO</h3>
+      <div class="brow"><span class="bl">Caixa e Equivalentes</span><span class="bv">R$ 1,03M</span></div>
+      <div class="brow"><span class="bl">Contas a Receber (líq.)</span><span class="bv">R$ 4,58M</span></div>
+      <div class="brow"><span class="bl">Estoques</span><span class="bv">R$ 7,01M</span></div>
+      <div class="brow"><span class="bl">Outros Circulante</span><span class="bv">R$ 0,01M</span></div>
+      <div class="brow bsub"><span class="bl">Ativo Circulante</span><span class="bv">R$ 12,63M</span></div>
+      <div class="brow"><span class="bl">Ativo Não Circulante</span><span class="bv">– R$ 2,85M</span></div>
+      <div class="brow btot"><span class="bl">ATIVO TOTAL</span><span class="bv">R$ 9,78M</span></div>
+    </div>
+    <div class="bsec">
+      <h3>PASSIVO + PATRIMÔNIO LÍQUIDO</h3>
+      <div class="brow bsub"><span class="bl">Passivo Circulante</span><span class="bv">R$ 1,97M</span></div>
+      <div class="brow bsub"><span class="bl">Passivo Não Circulante</span><span class="bv">R$ 1,95M</span></div>
+      <div class="brow"><span class="bl">Capital Social</span><span class="bv">R$ 5,62M</span></div>
+      <div class="brow"><span class="bl">Lucros/Prejuízos Acum.</span><span class="bv">– R$ 0,23M</span></div>
+      <div class="brow"><span class="bl">Resultado do Exercício</span><span class="bv">– R$ 0,33M</span></div>
+      <div class="brow bsub"><span class="bl">Patrimônio Líquido</span><span class="bv">R$ 5,86M</span></div>
+      <div class="brow btot"><span class="bl">PASSIVO + PL</span><span class="bv">R$ 9,78M</span></div>
+    </div>
+  </div>
+
+  <div class="interp">
+    <h3>Interpretação · Indusat Fev/2026</h3>
+    <p>▲ <strong>Liquidez Corrente 6,41</strong> — R$ 6,41 de AC para cada R$ 1,00 de PC. Folga de R$ 10,66M. Estoques elevados (R$ 7,01M) são o principal componente.</p>
+    <p>▲ <strong>Liquidez Seca 2,85</strong> — Mesmo excluindo estoques, a empresa cobre 2,85× o PC, sustentada por R$ 4,58M em contas a receber.</p>
+    <p>⚠ <strong>Liquidez Imediata 0,52</strong> — Caixa cobre 52% das obrigações imediatas. Atenção ao fluxo de caixa de curto prazo.</p>
+    <p>▲ <strong>Endividamento 40,0%</strong> — Estrutura conservadora; 60% do ativo financiado com recursos próprios.</p>
+    <p>🔵 <strong>Jan → Fev 2026</strong> — Prejuízo de R$ 36,6K em Janeiro revertido para Lucro de R$ 371,6K em Fevereiro. Receita Bruta cresceu +57% (R$ 1,53M → R$ 2,39M).</p>
+  </div>
+</section>
+
+<footer>DRE Gerencial 2026 · Indusat Indústria e Comércio Ltda · CNPJ: 65.339.590/0001-27 · Clécio Ferreira de M. Jr. — Audicon Contadores · Uberlândia MG · clecioferreira@audiconcontadores.com.br</footer>
+
+<script>
+// ============================================================
+// DADOS INDUSAT 2026
+// ============================================================
+var Z = [0,0,0,0,0,0,0,0,0,0];
+var D = {
+  venda_merc:   [1525223.71,2394779.68,0,0,0,0,0,0,0,0,0,0],
+  servicos:     [0,0,0,0,0,0,0,0,0,0,0,0],
+  revenda:      [0,0,0,0,0,0,0,0,0,0,0,0],
+  devolucoes:   [-7564.28,-5839.30,0,0,0,0,0,0,0,0,0,0],
+  abatimentos:  [0,0,0,0,0,0,0,0,0,0,0,0],
+  pis_venda:    [-21305.32,-33001.87,0,0,0,0,0,0,0,0,0,0],
+  pis_cred:     [10718.11,10247.40,0,0,0,0,0,0,0,0,0,0],
+  cofins_venda: [-98133.59,-152008.62,0,0,0,0,0,0,0,0,0,0],
+  cofins_cred:  [49368.28,47173.06,0,0,0,0,0,0,0,0,0,0],
+  ipi:          [-11899.74,-41911.11,0,0,0,0,0,0,0,0,0,0],
+  icms:         [-215848.72,-443300.42,0,0,0,0,0,0,0,0,0,0],
+  icms_dev:     [348.53,499.68,0,0,0,0,0,0,0,0,0,0],
+  icms_st:      [-14443.38,-13308.79,0,0,0,0,0,0,0,0,0,0],
+  mat_prima:    [-613187.52,-650251.85,0,0,0,0,0,0,0,0,0,0],
+  embalagem:    [-103768.28,-39413.75,0,0,0,0,0,0,0,0,0,0],
+  frete_v:      [-20387.84,-14557.90,0,0,0,0,0,0,0,0,0,0],
+  icms_cmp:     [146785.84,242537.17,0,0,0,0,0,0,0,0,0,0],
+  est_ini:      [-6913020.02,-7148509.93,0,0,0,0,0,0,0,0,0,0],
+  est_fin:      [7148509.93,7012066.97,0,0,0,0,0,0,0,0,0,0],
+  frete_c:      [-5351.68,-14817.51,0,0,0,0,0,0,0,0,0,0],
+  st_cmv:       [-3150,-954,0,0,0,0,0,0,0,0,0,0],
+  manut_maq:    [-15530.81,-48576.48,0,0,0,0,0,0,0,0,0,0],
+  salarios:     [-170265.34,-162005.43,0,0,0,0,0,0,0,0,0,0],
+  ferias:       [-19634.80,-24385.83,0,0,0,0,0,0,0,0,0,0],
+  decimo:       [-14677.54,-16311.52,0,0,0,0,0,0,0,0,0,0],
+  inss:         [-59878.25,-57966.81,0,0,0,0,0,0,0,0,0,0],
+  fgts:         [-16032.96,-53628.64,0,0,0,0,0,0,0,0,0,0],
+  assist_med:   [-19405.68,-19773.93,0,0,0,0,0,0,0,0,0,0],
+  vale_tp:      [-1973.12,1572.48,0,0,0,0,0,0,0,0,0,0],
+  seg_trab:     [-1160.60,-1049.79,0,0,0,0,0,0,0,0,0,0],
+  aviso_prev:   [0,-12344.05,0,0,0,0,0,0,0,0,0,0],
+  pro_labore:   [-8157.41,-8157.41,0,0,0,0,0,0,0,0,0,0],
+  ast_med2:     [-14709.80,-651.64,0,0,0,0,0,0,0,0,0,0],
+  hora_extra:   [-3405.71,-7356.98,0,0,0,0,0,0,0,0,0,0],
+  uniformes:    [-9345.69,0,0,0,0,0,0,0,0,0,0,0],
+  menor_apr:    [-4330.36,-4330.36,0,0,0,0,0,0,0,0,0,0],
+  alimentacao:  [-23621,-19153.61,0,0,0,0,0,0,0,0,0,0],
+  energia:      [-5625.75,-5559.48,0,0,0,0,0,0,0,0,0,0],
+  agua:         [-11310.60,-1315.68,0,0,0,0,0,0,0,0,0,0],
+  telefone:     [-2910.91,-2322.07,0,0,0,0,0,0,0,0,0,0],
+  mat_escrit:   [-1468.05,-1214.07,0,0,0,0,0,0,0,0,0,0],
+  st_dg:        [-34.91,-241.33,0,0,0,0,0,0,0,0,0,0],
+  loc_equip:    [0,-464.33,0,0,0,0,0,0,0,0,0,0],
+  mnt_equip:    [-52,-2413,0,0,0,0,0,0,0,0,0,0],
+  mat_limp:     [-4969.75,-4728.61,0,0,0,0,0,0,0,0,0,0],
+  refeicoes:    [-25658.73,-22270.10,0,0,0,0,0,0,0,0,0,0],
+  correios:     [-647.93,-1668.89,0,0,0,0,0,0,0,0,0,0],
+  internet:     [-774.66,-1375.77,0,0,0,0,0,0,0,0,0,0],
+  conserv:      [0,-1140,0,0,0,0,0,0,0,0,0,0],
+  comissoes:    [-140706.11,-97471.49,0,0,0,0,0,0,0,0,0,0],
+  contab:       [-11820,-11793,0,0,0,0,0,0,0,0,0,0],
+  viagens:      [-199,0,0,0,0,0,0,0,0,0,0,0],
+  propaganda:   [-3943.68,-2099.48,0,0,0,0,0,0,0,0,0,0],
+  seguranca:    [-830,-830,0,0,0,0,0,0,0,0,0,0],
+  assoc:        [-818.64,-90,0,0,0,0,0,0,0,0,0,0],
+  assinat:      [-3921.34,-3936.10,0,0,0,0,0,0,0,0,0,0],
+  mnt_veic:     [-3086.61,-532.50,0,0,0,0,0,0,0,0,0,0],
+  imp_tax:      [-3862.10,0,0,0,0,0,0,0,0,0,0,0],
+  consult:      [-8800,-12031.12,0,0,0,0,0,0,0,0,0,0],
+  combust:      [-1547.18,-1711.42,0,0,0,0,0,0,0,0,0,0],
+  ipva:         [0,-675.53,0,0,0,0,0,0,0,0,0,0],
+  honor_ad:     [0,-1621,0,0,0,0,0,0,0,0,0,0],
+  iptu:         [0,-33462.06,0,0,0,0,0,0,0,0,0,0],
+  equip_pq:     [-2409.93,-21.60,0,0,0,0,0,0,0,0,0,0],
+  deprec:       [-29466.70,-26616.62,0,0,0,0,0,0,0,0,0,0],
+  mnt_sis:      [-11175.38,-11211.95,0,0,0,0,0,0,0,0,0,0],
+  multa:        [-130.16,0,0,0,0,0,0,0,0,0,0,0],
+  jur_mora:     [-57106.24,-57132.14,0,0,0,0,0,0,0,0,0,0],
+  desc_conc:    [-151637.08,-77351.50,0,0,0,0,0,0,0,0,0,0],
+  desp_banc:    [-5622.63,-6010.13,0,0,0,0,0,0,0,0,0,0],
+  iof:          [-9064.83,-10250.74,0,0,0,0,0,0,0,0,0,0],
+  jcp:          [-53830.88,-53830.88,0,0,0,0,0,0,0,0,0,0],
+  jur_rec:      [991.63,1038.28,0,0,0,0,0,0,0,0,0,0],
+  desc_obt:     [33.69,21.61,0,0,0,0,0,0,0,0,0,0],
+  pis_rf:       [-6.66,-0.01,0,0,0,0,0,0,0,0,0,0],
+  cofins_rf:    [-41.01,-0.01,0,0,0,0,0,0,0,0,0,0],
+  subv_icms:    [45045.27,165948.19,0,0,0,0,0,0,0,0,0,0],
+  csll:         [0,-16239.85,0,0,0,0,0,0,0,0,0,0],
+  irpj:         [0,-41110.70,0,0,0,0,0,0,0,0,0,0]
+};
+
+// ---- Computed arrays ----
+function add(){
+  var r=[0,0,0,0,0,0,0,0,0,0,0,0];
+  for(var a=0;a<arguments.length;a++){var k=arguments[a];for(var i=0;i<12;i++)r[i]+=D[k]?D[k][i]:0;}
+  return r;
+}
+var RB  = add('venda_merc','servicos','revenda');
+var DEV = add('devolucoes','abatimentos');
+var TRI = add('pis_venda','pis_cred','cofins_venda','cofins_cred','ipi','icms','icms_dev','icms_st');
+var RL  = [0,0,0,0,0,0,0,0,0,0,0,0]; for(var i=0;i<12;i++) RL[i]=RB[i]+DEV[i]+TRI[i];
+var CMV = add('mat_prima','embalagem','frete_v','icms_cmp','est_ini','est_fin','frete_c','st_cmv','manut_maq');
+var MB  = [0,0,0,0,0,0,0,0,0,0,0,0]; for(var i=0;i<12;i++) MB[i]=RL[i]+CMV[i];
+var DP  = add('salarios','ferias','decimo','inss','fgts','assist_med','vale_tp','seg_trab','aviso_prev','pro_labore','ast_med2','hora_extra','uniformes','menor_apr','alimentacao');
+var DG  = add('energia','agua','telefone','mat_escrit','st_dg','loc_equip','mnt_equip','mat_limp','refeicoes','correios','internet','conserv','comissoes','contab','viagens','propaganda','seguranca','assoc','assinat','mnt_veic','imp_tax','consult','combust','ipva','honor_ad','iptu','equip_pq','deprec','mnt_sis');
+var DI  = add('multa');
+var DT  = [0,0,0,0,0,0,0,0,0,0,0,0]; for(var i=0;i<12;i++) DT[i]=DP[i]+DG[i]+DI[i];
+var RO  = [0,0,0,0,0,0,0,0,0,0,0,0]; for(var i=0;i<12;i++) RO[i]=MB[i]+DT[i];
+var DFin= add('jur_mora','desc_conc','desp_banc','iof','jcp');
+var RFin= add('jur_rec','desc_obt','pis_rf','cofins_rf');
+var RF  = [0,0,0,0,0,0,0,0,0,0,0,0]; for(var i=0;i<12;i++) RF[i]=DFin[i]+RFin[i];
+var OUT = add('subv_icms');
+var RA  = [0,0,0,0,0,0,0,0,0,0,0,0]; for(var i=0;i<12;i++) RA[i]=RO[i]+RF[i]+OUT[i];
+var PRV = add('csll','irpj');
+var LL  = [0,0,0,0,0,0,0,0,0,0,0,0]; for(var i=0;i<12;i++) LL[i]=RA[i]+PRV[i];
+var EBI = [0,0,0,0,0,0,0,0,0,0,0,0]; for(var i=0;i<12;i++) EBI[i]=RO[i]-D.deprec[i];
+
+var MESES=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
+var PER=-1; // -1=acum, 0=jan, 1=fev
+
+// ---- Helpers ----
+function gv(arr){
+  if(PER===-1){var s=0;for(var i=0;i<12;i++)s+=arr[i];return s;}
+  return arr[PER];
+}
+function sum2(arr){return arr[0]+arr[1];}
+function fmtN(v){
+  if(v===0||isNaN(v))return'–';
+  return new Intl.NumberFormat('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:0}).format(Math.round(v));
+}
+function fmtM(v){
+  var a=Math.abs(v);
+  var s=a>=1e6?(a/1e6).toFixed(2)+'M':a>=1e3?(a/1e3).toFixed(0)+'K':a.toFixed(0);
+  return v<0?'(R$'+s+')':'R$'+s;
+}
+function pS(v,b){if(!b||b===0)return'–';return(v/b*100).toFixed(1)+'%';}
+function arr2(v,vp,b,bp){
+  if(!b||!bp||b===0||bp===0)return'<span class="ne">▬</span>';
+  var c=v/b,p=vp/bp;
+  if(Math.abs(c-p)<0.0004)return'<span class="ne">▬</span>';
+  return c>p?'<span class="up">▲</span>':'<span class="dn">▼</span>';
+}
+function baseArr(k){return k==='rl'?RL:RB;}
+
+// ---- Period ----
+function setPeriod(p,btn){
+  PER=p;
+  document.querySelectorAll('.pbtn').forEach(function(b){b.classList.remove('on');});
+  btn.classList.add('on');
+  var lbl={'-1':'Jan + Fev acumulado','0':'Janeiro 2026','1':'Fevereiro 2026'};
+  document.getElementById('pstat').textContent='Exibindo: '+lbl[String(p)];
+  rebuildAll();
+}
+
+// ---- Tab ----
+function showTab(id,btn){
+  document.querySelectorAll('section').forEach(function(s){s.classList.remove('on');});
+  document.querySelectorAll('nav button').forEach(function(b){b.classList.remove('on');});
+  document.getElementById(id).classList.add('on');
+  btn.classList.add('on');
+}
+
+function rebuildAll(){buildKPI();buildDRE();buildAV();buildInd();}
+
+// ======================================================
+// KPI CARDS
+// ======================================================
+function buildKPI(){
+  var rb=gv(RB),rl=gv(RL),mb=gv(MB),dt=gv(DT),dp=gv(DP),dg=gv(DG);
+  var ebi=gv(EBI),ll=gv(LL),tri=gv(TRI);
+  var lbl=PER===-1?'Jan+Fev':PER===0?'Janeiro':'Fevereiro';
+  function bg(v,pt,nt){return v>=0?'<div class="kb bp">'+pt+'</div>':'<div class="kb bn">'+nt+'</div>';}
+  document.getElementById('kGrid').innerHTML=
+    '<div class="kc" style="--ka:#ffd700"><div class="kl">Receita Bruta · '+lbl+'</div><div class="kv">'+fmtM(rb)+'</div><div class="ks">Base de cálculo</div>'+(PER===-1?'<div class="kb bm">+57% Fev vs Jan</div>':'<div class="kb bm">100% base</div>')+'</div>'+
+    '<div class="kc" style="--ka:#56b4e9"><div class="kl">Receita Líquida · '+lbl+'</div><div class="kv">'+fmtM(rl)+'</div><div class="ks">'+pS(rl,rb)+' s/ Rec. Bruta</div><div class="kb bm">Tributos: '+pS(tri,rb)+' s/RB</div></div>'+
+    '<div class="kc" style="--ka:#69f0ae"><div class="kl">Margem Bruta · '+lbl+'</div><div class="kv">'+fmtM(mb)+'</div><div class="ks">'+pS(mb,rb)+' s/ Rec. Bruta</div>'+bg(mb,'Positiva','Negativa')+'</div>'+
+    '<div class="kc" style="--ka:#1a4d2e"><div class="kl">EBITDA · '+lbl+'</div><div class="kv">'+fmtM(ebi)+'</div><div class="ks">'+pS(ebi,rb)+' s/ Rec. Bruta</div>'+bg(ebi,'Positivo','Negativo')+'</div>'+
+    '<div class="kc" style="--ka:#b8860b"><div class="kl">Lucro Líquido · '+lbl+'</div><div class="kv">'+fmtM(ll)+'</div><div class="ks">'+pS(ll,rb)+' s/ Rec. Bruta</div>'+bg(ll,'Positivo','Prejuízo')+'</div>'+
+    '<div class="kc" style="--ka:#f44336"><div class="kl">Despesas Totais · '+lbl+'</div><div class="kv">'+fmtM(dt)+'</div><div class="ks">'+pS(dt,rb)+' s/ Rec. Bruta</div><div class="kb bn">Pes:'+pS(dp,rb)+' Ger:'+pS(dg,rb)+'</div></div>';
+}
+
+// ======================================================
+// CHARTS
+// ======================================================
+Chart.defaults.color='#a8bacc';
+Chart.defaults.font.family="'Segoe UI',sans-serif";
+Chart.defaults.font.size=11;
+var GR={color:'rgba(30,58,95,.5)'};
+var CH={};
+function mkChart(id,cfg){if(CH[id]){CH[id].destroy();}CH[id]=new Chart(document.getElementById(id),cfg);}
+
+function buildCharts(){
+  var tkY=function(v){return v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e3?(v/1e3).toFixed(0)+'K':v;};
+  var tkP=function(v){return v.toFixed(1)+'%';};
+  // RL vs LL
+  mkChart('cRL',{type:'bar',data:{labels:['JAN','FEV'],datasets:[
+    {label:'Rec. Líquida',data:[RL[0],RL[1]],backgroundColor:'rgba(86,180,233,.7)',borderColor:'#56b4e9',borderWidth:1},
+    {label:'Lucro Líq.',data:[LL[0],LL[1]],backgroundColor:[LL[0]>=0?'rgba(76,175,80,.7)':'rgba(244,67,54,.7)',LL[1]>=0?'rgba(76,175,80,.7)':'rgba(244,67,54,.7)'],borderColor:[LL[0]>=0?'#4caf50':'#f44336',LL[1]>=0?'#4caf50':'#f44336'],borderWidth:1}
+  ]},options:{responsive:true,plugins:{legend:{labels:{color:'#a8bacc'}}},scales:{x:{grid:GR},y:{grid:GR,ticks:{callback:tkY}}}}});
+  // Margens
+  mkChart('cMg',{type:'line',data:{labels:['JAN','FEV'],datasets:[
+    {label:'MB%',data:[MB[0]/RB[0]*100,MB[1]/RB[1]*100],borderColor:'#69f0ae',tension:.3,pointRadius:5,fill:false},
+    {label:'EBITDA%',data:[EBI[0]/RB[0]*100,EBI[1]/RB[1]*100],borderColor:'#ffd700',tension:.3,pointRadius:5,fill:false},
+    {label:'LL%',data:[LL[0]/RB[0]*100,LL[1]/RB[1]*100],borderColor:'#56b4e9',tension:.3,pointRadius:5,fill:false}
+  ]},options:{responsive:true,plugins:{legend:{labels:{color:'#a8bacc'}}},scales:{x:{grid:GR},y:{grid:GR,ticks:{callback:tkP}}}}});
+  // RO vs EBI
+  mkChart('cOp',{type:'bar',data:{labels:['JAN','FEV'],datasets:[
+    {label:'Res.Op.',data:[RO[0],RO[1]],backgroundColor:'rgba(255,193,7,.7)',borderColor:'#ffc107',borderWidth:1},
+    {label:'EBITDA',data:[EBI[0],EBI[1]],backgroundColor:'rgba(26,77,46,.8)',borderColor:'#69f0ae',borderWidth:1}
+  ]},options:{responsive:true,plugins:{legend:{labels:{color:'#a8bacc'}}},scales:{x:{grid:GR},y:{grid:GR,ticks:{callback:tkY}}}}});
+  // Despesas donut
+  mkChart('cDp',{type:'doughnut',data:{labels:['Desp.Pessoal','Desp.Gerais','Res.Financeiro'],datasets:[{
+    data:[Math.abs(DP[0]+DP[1]),Math.abs(DG[0]+DG[1]),Math.abs(RF[0]+RF[1])],
+    backgroundColor:['rgba(244,67,54,.7)','rgba(255,193,7,.7)','rgba(86,180,233,.7)'],
+    borderColor:['#f44336','#ffc107','#56b4e9'],borderWidth:2
+  }]},options:{responsive:true,plugins:{legend:{labels:{color:'#a8bacc'},position:'bottom'}}}});
+  // Waterfall
+  var wl=['RB','Dev.','Trib.','RL','CMV','MB','Desp.','R.Op.','R.Fin.','Outras','IRPJ','LL'];
+  var wv=[sum2(RB),sum2(DEV),sum2(TRI),sum2(RL),sum2(CMV),sum2(MB),sum2(DT),sum2(RO),sum2(RF),sum2(OUT),sum2(PRV),sum2(LL)];
+  mkChart('cWf',{type:'bar',data:{labels:wl,datasets:[{label:'R$',data:wv,
+    backgroundColor:wv.map(function(v){return v>=0?'rgba(105,240,174,.75)':'rgba(244,67,54,.75)';}),
+    borderColor:wv.map(function(v){return v>=0?'#69f0ae':'#f44336';}),borderWidth:1
+  }]},options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{grid:GR,ticks:{font:{size:10}}},y:{grid:GR,ticks:{callback:tkY}}}}});
+  // LL mensal
+  mkChart('cLL',{type:'bar',data:{labels:['JAN','FEV'],datasets:[{label:'Lucro Líquido',data:[LL[0],LL[1]],
+    backgroundColor:[LL[0]>=0?'rgba(76,175,80,.7)':'rgba(244,67,54,.7)',LL[1]>=0?'rgba(76,175,80,.7)':'rgba(244,67,54,.7)'],
+    borderColor:[LL[0]>=0?'#4caf50':'#f44336',LL[1]>=0?'#4caf50':'#f44336'],borderWidth:2
+  }]},options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{grid:GR},y:{grid:GR,ticks:{callback:tkY}}}}});
+  // Pessoal donut
+  mkChart('cPe',{type:'doughnut',data:{labels:['Salários','INSS','FGTS','Assist.Méd','Férias','13°','Alimentação','Outros'],datasets:[{
+    data:[Math.abs(D.salarios[0]+D.salarios[1]),Math.abs(D.inss[0]+D.inss[1]),Math.abs(D.fgts[0]+D.fgts[1]),
+      Math.abs(D.assist_med[0]+D.assist_med[1]+D.ast_med2[0]+D.ast_med2[1]),
+      Math.abs(D.ferias[0]+D.ferias[1]),Math.abs(D.decimo[0]+D.decimo[1]),
+      Math.abs(D.alimentacao[0]+D.alimentacao[1]),Math.abs(D.vale_tp[0]+D.vale_tp[1])+Math.abs(D.pro_labore[0]+D.pro_labore[1])],
+    backgroundColor:['#f44336','#ff9800','#ffc107','#4caf50','#2196f3','#9c27b0','#00bcd4','#607d8b'],
+    borderWidth:2,borderColor:'#0d1b2a'
+  }]},options:{responsive:true,plugins:{legend:{labels:{color:'#a8bacc',font:{size:10}},position:'right'}}}});
+  // AV line chart
+  mkChart('cAv',{type:'line',data:{labels:['JAN','FEV'],datasets:[
+    {label:'MB%',data:[MB[0]/RB[0]*100,MB[1]/RB[1]*100],borderColor:'#69f0ae',tension:.3,pointRadius:5,fill:false},
+    {label:'EBITDA%',data:[EBI[0]/RB[0]*100,EBI[1]/RB[1]*100],borderColor:'#ffd700',tension:.3,pointRadius:5,fill:false},
+    {label:'LL%',data:[LL[0]/RB[0]*100,LL[1]/RB[1]*100],borderColor:'#56b4e9',tension:.3,pointRadius:5,fill:false},
+    {label:'DT%',data:[DT[0]/RB[0]*100,DT[1]/RB[1]*100],borderColor:'#f44336',tension:.3,pointRadius:5,fill:false}
+  ]},options:{responsive:true,plugins:{legend:{labels:{color:'#a8bacc'}}},scales:{x:{grid:GR},y:{grid:GR,ticks:{callback:tkP}}}}});
+}
+
+// ======================================================
+// DRE TABLE
+// ======================================================
+var DROWS=[
+  {l:'RECEITA BRUTA',              v:RB,  t:'rh'},
+  {l:'\u00a0\u00a0Venda de Mercadorias',   v:D.venda_merc, t:'rib'},
+  {l:'\u00a0\u00a0Servi\u00e7os Prestados',      v:D.servicos,   t:'ria'},
+  {l:'\u00a0\u00a0Revenda de Mercadorias', v:D.revenda,    t:'rib'},
+  {l:'( - ) DEDU\u00c7\u00d5ES',           v:DEV, t:'rx'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Devolu\u00e7\u00f5es de Vendas', v:D.devolucoes,  t:'rib'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Abatimentos',           v:D.abatimentos, t:'ria'},
+  {l:'( - ) TRIBUTOS S/ RECEITA', v:TRI, t:'rx'},
+  {l:'\u00a0\u00a0\u00a0\u00a0PIS s/ Venda',           v:D.pis_venda,   t:'rib'},
+  {l:'\u00a0\u00a0\u00a0\u00a0( - ) PIS Cr\u00e9ditos',   v:D.pis_cred,    t:'ria'},
+  {l:'\u00a0\u00a0\u00a0\u00a0COFINS s/ Venda',         v:D.cofins_venda,t:'rib'},
+  {l:'\u00a0\u00a0\u00a0\u00a0( - ) COFINS Cr\u00e9d.',  v:D.cofins_cred, t:'ria'},
+  {l:'\u00a0\u00a0\u00a0\u00a0IPI',                     v:D.ipi,         t:'rib'},
+  {l:'\u00a0\u00a0\u00a0\u00a0ICMS',                    v:D.icms,        t:'ria'},
+  {l:'\u00a0\u00a0\u00a0\u00a0( - ) ICMS s/ Dev.',      v:D.icms_dev,    t:'rib'},
+  {l:'\u00a0\u00a0\u00a0\u00a0ICMS ST',                 v:D.icms_st,     t:'ria'},
+  {l:'RECEITA L\u00cdQUIDA',            v:RL,  t:'rs'},
+  {l:'( - ) CUSTOS MERC. VENDIDAS',v:CMV, t:'rx'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Mat\u00e9ria-Prima',          v:D.mat_prima,   t:'rib'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Materiais de Embalagem', v:D.embalagem,   t:'ria'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Fretes s/ Venda',         v:D.frete_v,     t:'rib'},
+  {l:'\u00a0\u00a0\u00a0\u00a0( - ) ICMS s/ Compra',   v:D.icms_cmp,    t:'ria'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Estoque Inicial',          v:D.est_ini,     t:'rib'},
+  {l:'\u00a0\u00a0\u00a0\u00a0( - ) Estoque Final',     v:D.est_fin,     t:'ria'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Frete s/ Compra',          v:D.frete_c,     t:'rib'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Servi\u00e7os de Terc. PJ',   v:D.st_cmv,      t:'ria'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Manut. M\u00e1q./Equip.',    v:D.manut_maq,   t:'rib'},
+  {l:'\u2248 MARGEM BRUTA',              v:MB,  t:'rm'},
+  {l:'DESPESAS TOTAIS',            v:DT,  t:'rd'},
+  {l:'\u00a0\u00a0Despesas com Pessoal',  v:DP,  t:'rx'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Sal\u00e1rios e Ordenados', v:D.salarios,  t:'rib'},
+  {l:'\u00a0\u00a0\u00a0\u00a0F\u00e9rias',                v:D.ferias,    t:'ria'},
+  {l:'\u00a0\u00a0\u00a0\u00a013\u00ba Sal\u00e1rio',       v:D.decimo,    t:'rib'},
+  {l:'\u00a0\u00a0\u00a0\u00a0INSS',                    v:D.inss,      t:'ria'},
+  {l:'\u00a0\u00a0\u00a0\u00a0FGTS',                    v:D.fgts,      t:'rib'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Assist\u00eancia M\u00e9dica',v:D.assist_med,t:'ria'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Vale-Transporte',          v:D.vale_tp,   t:'rib'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Equip. de Seguran\u00e7a', v:D.seg_trab,  t:'ria'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Aviso Pr\u00e9vio/Indeniz.',v:D.aviso_prev,t:'rib'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Pr\u00f3-Labore',           v:D.pro_labore,t:'ria'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Assist. M\u00e9d./Exames', v:D.ast_med2,  t:'rib'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Hora Extra',               v:D.hora_extra,t:'ria'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Uniformes',                v:D.uniformes, t:'rib'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Menores Aprendizes',       v:D.menor_apr, t:'ria'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Alimenta\u00e7\u00e3o Trab.',v:D.alimentacao,t:'rib'},
+  {l:'\u00a0\u00a0Despesas Gerais',       v:DG,  t:'rx'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Energia El\u00e9trica',    v:D.energia,   t:'rib'},
+  {l:'\u00a0\u00a0\u00a0\u00a0\u00c1gua e Esgoto',        v:D.agua,      t:'ria'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Telefone',                 v:D.telefone,  t:'rib'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Material de Escrit\u00f3rio',v:D.mat_escrit,t:'ria'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Servi\u00e7os Terc. PJ',   v:D.st_dg,     t:'rib'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Loca\u00e7\u00e3o de Equip.',v:D.loc_equip,t:'ria'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Manut. de Equip.',         v:D.mnt_equip, t:'rib'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Material de Limpeza',      v:D.mat_limp,  t:'ria'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Refei\u00e7\u00f5es',        v:D.refeicoes, t:'rib'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Correios / Malote',         v:D.correios,  t:'ria'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Internet',                 v:D.internet,  t:'rib'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Conserva\u00e7\u00e3o de Bens',v:D.conserv,t:'ria'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Comiss\u00f5es s/ Venda',  v:D.comissoes, t:'rib'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Contabilidade',            v:D.contab,    t:'ria'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Despesas c/ Viagens',      v:D.viagens,   t:'rib'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Propaganda e Public.',     v:D.propaganda,t:'ria'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Seguran\u00e7a/Vigil\u00e2ncia',v:D.seguranca,t:'rib'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Associa\u00e7\u00f5es/Sind.',v:D.assoc,    t:'ria'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Assinaturas/Anuidades',    v:D.assinat,   t:'rib'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Manut. de Ve\u00edculos',  v:D.mnt_veic,  t:'ria'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Impostos e Taxas',         v:D.imp_tax,   t:'rib'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Consult./Audit./Assess.',  v:D.consult,   t:'ria'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Combust\u00edveis',         v:D.combust,   t:'rib'},
+  {l:'\u00a0\u00a0\u00a0\u00a0IPVA / DPVAT',             v:D.ipva,      t:'ria'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Honor\u00e1rios Aduaneiros',v:D.honor_ad, t:'rib'},
+  {l:'\u00a0\u00a0\u00a0\u00a0IPTU',                    v:D.iptu,      t:'ria'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Equip./Uten. Pq.Valor',    v:D.equip_pq,  t:'rib'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Deprecia\u00e7\u00e3o/Amortiz.',v:D.deprec,t:'ria'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Manut. Sist. Aplicativo',  v:D.mnt_sis,   t:'rib'},
+  {l:'\u00a0\u00a0Despesas Indedutiveis', v:DI,  t:'rx'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Multa de Tr\u00e2nsito',    v:D.multa,     t:'rib'},
+  {l:'RESULTADO OPERACIONAL',      v:RO,  t:'ro'},
+  {l:'RESULTADO FINANCEIRO',       v:RF,  t:'rf'},
+  {l:'\u00a0\u00a0Despesa Financeira',    v:DFin,t:'rx'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Juros / Multa Mora',       v:D.jur_mora,  t:'rib'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Descontos Concedidos',     v:D.desc_conc, t:'ria'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Despesas Banc\u00e1rias',  v:D.desp_banc, t:'rib'},
+  {l:'\u00a0\u00a0\u00a0\u00a0IOF',                     v:D.iof,       t:'ria'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Juros s/ Cap. Pr\u00f3prio',v:D.jcp,      t:'rib'},
+  {l:'\u00a0\u00a0Receita Financeira',   v:RFin,t:'rx'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Juros Recebidos',          v:D.jur_rec,   t:'rib'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Descontos Obtidos',        v:D.desc_obt,  t:'ria'},
+  {l:'\u00a0\u00a0\u00a0\u00a0( - ) PIS s/ Rec.Fin.',   v:D.pis_rf,    t:'rib'},
+  {l:'\u00a0\u00a0\u00a0\u00a0( - ) COFINS s/ R.F.',    v:D.cofins_rf, t:'ria'},
+  {l:'OUTRAS RECEITAS/DESPESAS',   v:OUT, t:'rx'},
+  {l:'\u00a0\u00a0\u00a0\u00a0Subven\u00e7\u00e3o ICMS',  v:D.subv_icms, t:'rib'},
+  {l:'RES. ANTES IRPJ E CSLL',    v:RA,  t:'ra'},
+  {l:'PROVIS\u00c3O IRPJ E CSLL',  v:PRV, t:'rx'},
+  {l:'\u00a0\u00a0\u00a0\u00a0CSLL',                    v:D.csll,      t:'rib'},
+  {l:'\u00a0\u00a0\u00a0\u00a0IRPJ',                    v:D.irpj,      t:'ria'},
+  {l:'LUCRO L\u00cdQUIDO',               v:LL,  t:'rl'},
+  {l:'EBITDA',                     v:EBI, t:'re'}
+];
+
+function buildDRE(){
+  var ex=document.querySelector('input[name="ex"]:checked').value;
+  var bk=document.querySelector('input[name="db"]:checked').value;
+  var BA=baseArr(bk);
+  var cols=PER===-1?[0,1]:[PER];
+  var mlbls=PER===-1?['JAN','FEV']:[MESES[PER]];
+
+  var th='<tr><th>DESCRI\u00c7\u00c3O</th>';
+  for(var m=0;m<mlbls.length;m++){
+    th+='<th>'+mlbls[m]+'</th>';
+    if(ex==='ambos')th+='<th class="pct">%</th><th>\u2195</th>';
+    if(ex==='pct')  th+='<th>\u2195</th>';
+  }
+  if(PER===-1)th+='<th class="ann">TOTAL R$</th>';
+  if(PER===-1&&ex==='ambos')th+='<th class="ann">%</th>';
+  th+='</tr>';
+  document.getElementById('dH').innerHTML=th;
+
+  var html='';
+  for(var r=0;r<DROWS.length;r++){
+    var row=DROWS[r];
+    var ann=0; for(var x=0;x<12;x++) ann+=row.v[x];
+    var annB=0; for(var x=0;x<12;x++) annB+=BA[x];
+    html+='<tr class="'+row.t+'"><td>'+row.l+'</td>';
+    for(var c=0;c<cols.length;c++){
+      var i=cols[c], v=row.v[i], b=BA[i];
+      if(ex!=='pct')html+='<td>'+fmtN(v)+'</td>';
+      if(ex==='ambos'){
+        html+='<td class="pct">'+pS(v,b)+'</td>';
+        html+='<td>'+(i===0?'<span class="ne">\u25ac</span>':arr2(v,row.v[i-1],b,BA[i-1]))+'</td>';
+      }
+      if(ex==='pct'){
+        html+='<td>'+pS(v,b)+'</td>';
+        html+='<td>'+(i===0?'<span class="ne">\u25ac</span>':arr2(v,row.v[i-1],b,BA[i-1]))+'</td>';
+      }
+    }
+    if(PER===-1)html+='<td class="ann">'+fmtN(ann)+'</td>';
+    if(PER===-1&&ex==='ambos')html+='<td class="ann">'+pS(ann,annB)+'</td>';
+    html+='</tr>';
+  }
+  document.getElementById('dB').innerHTML=html;
+}
+
+// ======================================================
+// ANÁLISE VERTICAL
+// ======================================================
+var AROWS=[
+  {l:'RECEITA BRUTA',             v:RB, t:'rh'},
+  {l:'( - ) Dedu\u00e7\u00f5es',  v:DEV,t:'rx'},
+  {l:'( - ) Tributos s/ Receita', v:TRI,t:'rx'},
+  {l:'RECEITA L\u00cdQUIDA',       v:RL, t:'rs'},
+  {l:'( - ) CMV',                 v:CMV,t:'rx'},
+  {l:'\u2248 MARGEM BRUTA',        v:MB, t:'rm'},
+  {l:'DESPESAS TOTAIS',           v:DT, t:'rd'},
+  {l:'\u00a0\u00a0Desp. com Pessoal',  v:DP, t:'rx'},
+  {l:'\u00a0\u00a0Despesas Gerais',     v:DG, t:'rx'},
+  {l:'\u00a0\u00a0Desp. Indedutiveis', v:DI, t:'rib'},
+  {l:'RESULTADO OPERACIONAL',     v:RO, t:'ro'},
+  {l:'\u00a0\u00a0Resultado Financeiro',v:RF,t:'rf'},
+  {l:'\u00a0\u00a0Outras Rec./Despesas',v:OUT,t:'rx'},
+  {l:'RES. ANTES IRPJ/CSLL',     v:RA, t:'ra'},
+  {l:'\u00a0\u00a0Provis\u00e3o IRPJ+CSLL',v:PRV,t:'rx'},
+  {l:'LUCRO L\u00cdQUIDO',         v:LL, t:'rl'},
+  {l:'EBITDA',                    v:EBI,t:'re'}
+];
+
+function buildAV(){
+  var bk=document.querySelector('input[name="ab"]:checked').value;
+  var BA=baseArr(bk);
+  var cols=PER===-1?[0,1]:[PER];
+  var mlbls=PER===-1?['JAN','FEV']:[MESES[PER]];
+
+  var th='<tr><th>INDICADOR</th>';
+  for(var m=0;m<mlbls.length;m++) th+='<th>'+mlbls[m]+'</th><th>\u2195</th>';
+  if(PER===-1) th+='<th class="ann">ANUAL %</th>';
+  th+='</tr>';
+  document.getElementById('aH').innerHTML=th;
+
+  var html='';
+  for(var r=0;r<AROWS.length;r++){
+    var row=AROWS[r];
+    html+='<tr class="'+row.t+'"><td>'+row.l+'</td>';
+    for(var c=0;c<cols.length;c++){
+      var i=cols[c];
+      var p=BA[i]!==0?row.v[i]/BA[i]*100:0;
+      html+='<td>'+(p!==0?p.toFixed(1)+'%':'–')+'</td>';
+      if(i===0) html+='<td><span class="ne">\u25ac</span></td>';
+      else{
+        var pp=BA[i-1]!==0?row.v[i-1]/BA[i-1]*100:0;
+        var d=p-pp;
+        html+='<td>'+(Math.abs(d)<0.04?'<span class="ne">\u25ac</span>':d>0?'<span class="up">\u25b2</span>':'<span class="dn">\u25bc</span>')+'</td>';
+      }
+    }
+    if(PER===-1){
+      var ab=0; for(var x=0;x<12;x++) ab+=BA[x];
+      var av=0; for(var x=0;x<12;x++) av+=row.v[x];
+      html+='<td class="ann">'+(ab!==0?(av/ab*100).toFixed(1)+'%':'–')+'</td>';
+    }
+    html+='</tr>';
+  }
+  document.getElementById('aB').innerHTML=html;
+}
+
+// ======================================================
+// INDICADORES
+// ======================================================
+function buildInd(){
+  var rb=gv(RB),rl=gv(RL),mb=gv(MB),dt=gv(DT),ro=gv(RO),rf=gv(RF),ra=gv(RA),ll=gv(LL),ebi=gv(EBI);
+  var dp=gv(DP),dg=gv(DG),tri=gv(TRI),dev=gv(DEV),prv=gv(PRV),cmv=gv(CMV);
+  var lbl=PER===-1?'Acumulado':PER===0?'Janeiro':'Fevereiro';
+
+  function ir(label,v,b){
+    var c=v>=0?'vp':v<0?'vn':'vc';
+    return '<div class="ir"><span class="irlbl">'+label+'</span><span class="irval '+c+'">'+fmtM(v)+'&nbsp;<small style="color:var(--gr2);font-weight:400">'+pS(v,b)+'</small></span></div>';
+  }
+
+  function addK(k1,k2){
+    var arr=[0,0,0,0,0,0,0,0,0,0,0,0];
+    var a1=D[k1]||[0,0,0,0,0,0,0,0,0,0,0,0];
+    var a2=D[k2]||[0,0,0,0,0,0,0,0,0,0,0,0];
+    for(var i=0;i<12;i++) arr[i]=a1[i]+a2[i];
+    return arr;
+  }
+
+  document.getElementById('iCards').innerHTML=
+    '<div class="igrid">'+
+    '<div class="ic" style="--ia:var(--gold)"><h4>\uD83D\uDCCA Resultado \u00b7 '+lbl+'</h4>'+
+      ir('Receita Bruta',rb,rb)+ir('Receita L\u00edquida',rl,rb)+ir('Margem Bruta',mb,rb)+
+      ir('Resultado Operacional',ro,rb)+ir('Lucro L\u00edquido',ll,rb)+ir('EBITDA',ebi,rb)+
+    '</div>'+
+    '<div class="ic" style="--ia:var(--red)"><h4>\uD83D\uDCB8 Custos e Despesas \u00b7 '+lbl+'</h4>'+
+      ir('CMV',cmv,rb)+ir('Despesas Totais',dt,rb)+ir('\u00a0\u00a0Desp. Pessoal',dp,rb)+
+      ir('\u00a0\u00a0Despesas Gerais',dg,rb)+ir('Resultado Financeiro',rf,rb)+ir('Provis\u00e3o IRPJ+CSLL',prv,rb)+
+    '</div>'+
+    '<div class="ic" style="--ia:var(--cyan)"><h4>\uD83D\uDCC8 Margens \u00b7 '+lbl+'</h4>'+
+      ir('MB s/ Rec. Bruta',mb,rb)+ir('MB s/ Rec. L\u00edquida',mb,rl)+
+      ir('EBITDA s/ Rec. Bruta',ebi,rb)+ir('LL s/ Rec. Bruta',ll,rb)+
+      ir('LL s/ Rec. L\u00edquida',ll,rl)+ir('Res. Op. s/ Rec. Bruta',ro,rb)+
+    '</div>'+
+    '<div class="ic" style="--ia:var(--lime)"><h4>\uD83D\uDCCB Tributos e Dedu\u00e7\u00f5es \u00b7 '+lbl+'</h4>'+
+      ir('Total Dedu\u00e7\u00f5es',dev,rb)+ir('Total Tributos',tri,rb)+
+      ir('PIS l\u00edquido',gv(addK('pis_venda','pis_cred')),rb)+
+      ir('COFINS l\u00edquido',gv(addK('cofins_venda','cofins_cred')),rb)+
+      ir('ICMS',gv(D.icms),rb)+ir('IPI',gv(D.ipi),rb)+
+    '</div>'+
+    '</div>';
+}
+
+// ======================================================
+// EVENT LISTENERS
+// ======================================================
+document.querySelectorAll('input[name="ex"],input[name="db"]').forEach(function(el){
+  el.addEventListener('change',buildDRE);
+});
+document.querySelectorAll('input[name="ab"]').forEach(function(el){
+  el.addEventListener('change',buildAV);
+});
+
+// ======================================================
+// INIT
+// ======================================================
+buildKPI();
+buildDRE();
+buildAV();
+buildInd();
+buildCharts();
+</script>
+</body>
+</html>
